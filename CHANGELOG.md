@@ -2,6 +2,7 @@
 =====
 
 * (improvement) `fetchApi()` now only runs the success checks for `ok: true` responses and only runs the error checks for all other responses.
+* (deprecation) Deprecate `matchMediaQuery()`, use `window.matchMedia()` directly.
 
 
 2.8.2
