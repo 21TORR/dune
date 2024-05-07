@@ -3,6 +3,7 @@
 
 * (improvement) `fetchApi()` now only runs the success checks for `ok: true` responses and only runs the error checks for all other responses.
 * (deprecation) Deprecate `matchMediaQuery()`, use `window.matchMedia()` directly.
+* (deprecation) Deprecate `addConsecutiveClasses()`, use Framer Motion or a different animation library instead.
 
 
 2.8.2
