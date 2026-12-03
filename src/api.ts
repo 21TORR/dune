@@ -187,6 +187,16 @@ export function isRequestError (value: unknown) : value is RequestError
 	return value instanceof RequestError;
 }
 
+/**
+ * Checks whether the response data has the `ok: true` flag set
+ */
+function isOkResponse (value: unknown) : boolean
+{
+	return "object" === typeof value
+		&& null !== value
+		&& "ok" in value
+		&& true === value.ok;
+}
 
 
 /**
@@ -271,22 +281,47 @@ export async function fetchApi <
 	}
 	// endregion
 
-	const successSchema = z.object({
-		ok: z.literal(true),
-		data: dataSchema,
-	});
-	const successResponse = successSchema.safeParse(responseData);
-
-	if (successResponse.success)
+	// region success response
+	if (isOkResponse(responseData))
 	{
-		if (!response.ok)
+		const successSchema = z.object({
+			ok: z.literal(true),
+			data: dataSchema,
+		});
+		const successResponse = successSchema.safeParse(responseData);
+
+		if (successResponse.success)
 		{
-			logger?.error("Got success response, but API response is no success");
+			if (!response.ok)
+			{
+				logger?.error("Got success response, but API response is no success");
+			}
+
+			// @ts-expect-error .data errors out in zod right now. So we add this and the cast in the meantime
+			return successResponse.data.data as z.infer<typeof dataSchema>;
 		}
 
-		// @ts-expect-error .data errors out in zod right now. So we add this and the cast in the meantime
-		return successResponse.data.data as z.infer<typeof dataSchema>;
+		logger?.error(
+			"Invalid API success response",
+			{
+				responseData,
+				url: url.toString(),
+				error: "unparseable success response",
+				issues: successResponse.error,
+				statusCode: response.status,
+				content: responseContentAsString,
+				contentType: contentType,
+			},
+		);
+
+		throw new RequestError(
+			response,
+			responseContentAsString,
+			contentType,
+			"Invalid API response",
+		);
 	}
+	// endregion
 
 	const failureResponse = errorSchema.safeParse(responseData);
 
@@ -334,8 +369,7 @@ export async function fetchApi <
 			responseData,
 			url: url.toString(),
 			error: "unparseable response",
-			successIssues: successResponse.error,
-			failureIssues: failureResponse.error,
+			issues: failureResponse.error,
 			statusCode: response.status,
 			content: responseContentAsString,
 			contentType: contentType,
