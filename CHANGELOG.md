@@ -1,3 +1,9 @@
+2.8.3
+=====
+
+* (improvement) `fetchApi()` now only runs the success checks for `ok: true` responses and only runs the error checks for all other responses.
+
+
 2.8.2
 =====
 
