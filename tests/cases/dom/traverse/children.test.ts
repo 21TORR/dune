@@ -1,7 +1,6 @@
-import QUnit from "qunit";
-import {findFirst, children} from '../../../../src/dom/traverse';
-
-QUnit.module("dom/traverse::children()");
+import {describe, expect, test} from "vitest";
+import {children, findFirst} from "../../../../src/dom/traverse";
+import {getFixture} from "../../../fixture";
 
 const exampleHtml = `
 	<div id="element-1"></div>
@@ -17,14 +16,9 @@ const exampleHtml = `
 	<div id="element-3"></div>
 `;
 
-
-QUnit.test("basic test cases", assert =>
+describe("dom/traverse::children()", () =>
 {
-	const fixture = document.getElementById("qunit-fixture")!;
-
-	fixture.innerHTML = exampleHtml;
-
-	[
+	test.each<[string, string|null|undefined, string[]]>([
 		["#element-1", undefined, []],
 		["#element-1", null, []],
 		["#element-1", "test", []],
@@ -33,14 +27,11 @@ QUnit.test("basic test cases", assert =>
 		["#element-2", ".missing", []],
 		["#element-2-inner-inner", ".match", []],
 		["#element-2-inner", undefined, ["element-2-inner-inner"]],
-	]
-		.forEach(([referenceId, selector, matches]: [string, string|null|undefined, string[]]) => {
-			const reference = findFirst(referenceId, fixture);
-			const result = children(reference, selector);
+	])("children(%s, %s)", (referenceId, selector, expected) =>
+	{
+		const fixture = getFixture(exampleHtml);
+		const reference = findFirst(referenceId, fixture)!;
 
-			assert.deepEqual(
-				result.map(element => element.id),
-				matches
-			);
-		});
+		expect(children(reference, selector).map(element => element.id)).toEqual(expected);
+	});
 });

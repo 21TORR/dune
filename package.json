@@ -14,30 +14,33 @@
 		"dev": "tsc --project tsconfig.build.json --noEmitOnError --noErrorTruncation --listEmittedFiles --pretty -w",
 		"lint": "prettier-package-json --use-tabs --list-different",
 		"prepare-release": "pnpm run build && cd dist && npm pack --dry-run && publint",
-		"test": "pnpm run build && cd dist && pnpm version '2.0.0-dummy' --no-git-tag-version && npm pack --dry-run && publint"
+		"test": "vitest run",
+		"test:package": "pnpm run build && cd dist && pnpm version '2.0.0-dummy' --no-git-tag-version && npm pack --dry-run && publint",
+		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"zod": "^4.4.3"
+		"zod": "^4.6.7"
 	},
 	"optionalDependencies": {
-		"next": "^15.5.12 || ^16.1.6",
-		"react": "^19.2.4",
-		"react-dom": "^19.2.4"
+		"next": "^16.5.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
-		"@types/node": "^22.15.17",
-		"@types/qunit": "^2.19.12",
-		"@types/react": "^19.2.14",
-		"@types/react-dom": "^19.2.3",
+		"@types/node": "^22.20.7",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
 		"@types/xtend": "^4.0.6",
-		"fs-extra": "^11.1.0",
-		"next": "^15.3.2",
+		"@vitest/browser-playwright": "^5.1.2",
+		"fs-extra": "^11.4.1",
+		"next": "^16.5.0",
+		"playwright": "^1.65.2",
 		"prettier-package-json": "^2.8.0",
-		"publint": "^0.3.12",
-		"qunit": "^2.24.1",
-		"react": "^19.1",
-		"react-dom": "^19.1",
-		"typescript": "^5.8.3"
+		"publint": "^0.3.25",
+		"react": "^19.3",
+		"react-dom": "^19.3",
+		"typescript": "^5.9.3",
+		"vitest": "^5.1.2"
 	},
 	"engines": {
 		"node": ">= 22"

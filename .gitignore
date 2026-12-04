@@ -15,3 +15,6 @@
 
 # don't ignore build config
 !/firefly.js
+
+# vitest browser mode failure screenshots
+__screenshots__
